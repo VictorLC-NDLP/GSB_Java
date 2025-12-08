@@ -22,13 +22,24 @@ public class MedicamentDao {
                 "SELECT * FROM MEDICAMENT WHERE MED_DEPOTLEGAL ='" + depotLegal + "'");
         try {
             if (reqSelection.next()) {
+                // Gérer les valeurs NULL
+                float prix = 0.0f;
+                try {
+                    prix = reqSelection.getFloat("MED_PRIXECHANTILLON");
+                    if (reqSelection.wasNull()) {
+                        prix = 0.0f;
+                    }
+                } catch (Exception e) {
+                    prix = 0.0f;
+                }
+
                 unMedicament = new Medicament(
                         reqSelection.getString("MED_DEPOTLEGAL"),
                         reqSelection.getString("MED_NOMCOMMERCIAL"),
                         reqSelection.getString("MED_COMPOSITION"),
                         reqSelection.getString("MED_EFFETS"),
                         reqSelection.getString("MED_CONTREINDIC"),
-                        reqSelection.getFloat("MED_PRIXECHANTILLON"),
+                        prix,
                         reqSelection.getString("FAM_CODE"),
                         reqSelection.getString("FAM_LIBELLE")
                 );
@@ -47,15 +58,23 @@ public class MedicamentDao {
      * @return 1 si réussi, 0 sinon
      */
     public static int creer(Medicament unMedicament) {
+        // Échapper les apostrophes pour éviter les erreurs SQL
+        String composition = unMedicament.getComposition().replace("'", "''");
+        String effets = unMedicament.getEffets().replace("'", "''");
+        String contreIndic = unMedicament.getContreIndications().replace("'", "''");
+        String nomCommercial = unMedicament.getNomCommercial().replace("'", "''");
+
         String requete = "INSERT INTO MEDICAMENT VALUES ('" +
                 unMedicament.getDepotLegal() + "','" +
-                unMedicament.getNomCommercial() + "','" +
-                unMedicament.getComposition() + "','" +
-                unMedicament.getEffets() + "','" +
-                unMedicament.getContreIndications() + "'," +
-                unMedicament.getPrixEchantillon() + ",'" +
+                nomCommercial + "','" +
+                composition + "','" +
+                effets + "','" +
+                contreIndic + "'," +
+                (unMedicament.getPrixEchantillon() == 0 ? "NULL" : unMedicament.getPrixEchantillon()) + ",'" +
                 unMedicament.getCodeFamille() + "','" +
                 unMedicament.getLibellfamille() + "')";
+
+        System.out.println("Requête SQL: " + requete);
 
         int result = ConnexionMySql.execReqMaj(requete);
         ConnexionMySql.fermerConnexionBd();
@@ -73,7 +92,10 @@ public class MedicamentDao {
         try {
             while (reqSelection.next()) {
                 String depotLegal = reqSelection.getString(1);
-                lesMedicaments.add(rechercher(depotLegal));
+                Medicament med = rechercher(depotLegal);
+                if (med != null) {
+                    lesMedicaments.add(med);
+                }
             }
         } catch (SQLException e) {
             e.printStackTrace();

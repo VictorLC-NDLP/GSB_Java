@@ -36,7 +36,7 @@ public class MenuPrincipal extends JFrame implements ActionListener {
         contentPane.add(desktopPane, BorderLayout.CENTER);
 
         setTitle("GSB - Gestion des Visites");
-        setSize(700, 500);
+        setSize(800, 600);
 
         // Ajout d'une barre de menus
         mbar = new JMenuBar();
@@ -52,21 +52,37 @@ public class MenuPrincipal extends JFrame implements ActionListener {
 
         // Menu Médicaments
         mMedicaments = new JMenu("Médicaments");
-        JMenuItem mE1 = new JMenuItem("Consultation Médicament");
+
+        JMenuItem mE1 = new JMenuItem("Liste des médicaments");
         mE1.addActionListener(this);
         mMedicaments.add(mE1);
-        JMenuItem mE2 = new JMenuItem("Liste Médicaments");
+
+        JMenuItem mE2 = new JMenuItem("Ajout d'un médicament");
         mE2.addActionListener(this);
         mMedicaments.add(mE2);
 
+        JMenuItem mE3 = new JMenuItem("Médicament par famille");
+        mE3.addActionListener(this);
+        mMedicaments.add(mE3);
+
         // Menu Visiteurs
         mVisiteurs = new JMenu("Visiteurs");
-        JMenuItem mV1 = new JMenuItem("Consultation Visiteur");
+
+        JMenuItem mV1 = new JMenuItem("Liste des Visiteurs");
         mV1.addActionListener(this);
         mVisiteurs.add(mV1);
-        JMenuItem mV2 = new JMenuItem("Liste Visiteurs");
+
+        JMenuItem mV2 = new JMenuItem("Ajout d'un Visiteur");
         mV2.addActionListener(this);
         mVisiteurs.add(mV2);
+
+        JMenuItem mV3 = new JMenuItem("Stock échantillons visiteur");
+        mV3.addActionListener(this);
+        mVisiteurs.add(mV3);
+
+        JMenuItem mV4 = new JMenuItem("Ajout échantillons visiteur");
+        mV4.addActionListener(this);
+        mVisiteurs.add(mV4);
 
         // Menu Visites
         mVisites = new JMenu("Visites");
@@ -100,28 +116,29 @@ public class MenuPrincipal extends JFrame implements ActionListener {
             }
 
             // Menu Médicaments
-            else if (choixOption.equals("Consultation Médicament")) {
-                ouvrirFenetre(new JIFMedicamentCons());
-            } else if (choixOption.equals("Liste Médicaments")) {
-                // TODO: Créer JIFMedicamentListe
-                System.out.println("Liste Médicaments - À implémenter");
+            else if (choixOption.equals("Liste des médicaments")) {
+                ouvrirFenetre(new JIFMedicamentListe(this));
+            } else if (choixOption.equals("Ajout d'un médicament")) {
+                ouvrirFenetre(new JIFMedicamentAjout());
+            } else if (choixOption.equals("Médicament par famille")) {
+                ouvrirFenetre(new JIFMedicamentParFamille());
             }
 
             // Menu Visiteurs
-            else if (choixOption.equals("Consultation Visiteur")) {
-                // TODO: Créer JIFVisiteurCons
-                System.out.println("Consultation Visiteur - À implémenter");
-            } else if (choixOption.equals("Liste Visiteurs")) {
-                // TODO: Créer JIFVisiteurListe
-                System.out.println("Liste Visiteurs - À implémenter");
+            else if (choixOption.equals("Liste des Visiteurs")) {
+                ouvrirFenetre(new JIFVisiteurListe(this));
+            } else if (choixOption.equals("Ajout d'un Visiteur")) {
+                ouvrirFenetre(new JIFVisiteurAjout());
+            } else if (choixOption.equals("Stock échantillons visiteur")) {
+                ouvrirFenetre(new JIFVisiteurStock());
+            } else if (choixOption.equals("Ajout échantillons visiteur")) {
+                ouvrirFenetre(new JIFVisiteurAjoutStock());
             }
 
             // Menu Visites
             else if (choixOption.equals("Consultation Visite")) {
-                // TODO: Créer JIFVisiteCons
                 System.out.println("Consultation Visite - À implémenter");
             } else if (choixOption.equals("Liste Visites")) {
-                // TODO: Créer JIFVisiteListe
                 System.out.println("Liste Visites - À implémenter");
             }
         }
@@ -134,7 +151,7 @@ public class MenuPrincipal extends JFrame implements ActionListener {
         myJInternalFrame.setResizable(true);
         myJInternalFrame.setMaximizable(true);
         myJInternalFrame.setClosable(true);
-        myJInternalFrame.setSize(650, 450);
+        myJInternalFrame.setSize(750, 500);
         desktopPane.add(myJInternalFrame);
     }
 }
