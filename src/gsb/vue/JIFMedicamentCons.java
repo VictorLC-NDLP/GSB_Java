@@ -1,24 +1,33 @@
 package gsb.vue;
 
 import gsb.modele.Medicament;
+import gsb.modele.dao.MedicamentDao;
 
 import java.awt.Container;
 import java.awt.GridLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.util.ArrayList;
+
+import javax.swing.JButton;
 import javax.swing.JInternalFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JTextField;
-import javax.swing.JTextArea;
 import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
 
 /**
- * Fenêtre interne pour afficher les informations d'un médicament
+ * Fenêtre interne pour consulter les médicaments
  */
-public class JIFMedicamentCons extends JInternalFrame {
-    /**
-     * Commentaire pour <code>serialVersionUID</code>
-     */
+public class JIFMedicamentCons extends JInternalFrame implements ActionListener {
+
     private static final long serialVersionUID = 1L;
+
+    private JButton premier;
+    private JButton suivant;
+    private JButton precedent;
+    private JButton dernier;
 
     protected JPanel p;
     protected JPanel pTexte;
@@ -45,9 +54,12 @@ public class JIFMedicamentCons extends JInternalFrame {
     protected JTextField JTcodeFamille;
     protected JTextField JTlibelleFamille;
 
-    public void JIFMedicament() {
-        p = new JPanel();  // panneau principal de la fenetre
-        pBoutons = new JPanel();    // panneau supportant les boutons
+    private ArrayList<Medicament> lesMedicaments;
+    private int indiceEnCours;
+
+    public JIFMedicamentCons() {
+        p = new JPanel();
+        pBoutons = new JPanel();
         pTexte = new JPanel(new GridLayout(8, 2, 5, 5));
 
         // Création des labels
@@ -62,31 +74,39 @@ public class JIFMedicamentCons extends JInternalFrame {
 
         // Création des champs de texte
         JTdepotLegal = new JTextField(20);
+        JTdepotLegal.setEditable(false);
         JTdepotLegal.setMaximumSize(JTdepotLegal.getPreferredSize());
 
         JTnomCommercial = new JTextField();
+        JTnomCommercial.setEditable(false);
 
         // TextArea avec ScrollPane pour composition
         JTAcomposition = new JTextArea(3, 20);
         JTAcomposition.setLineWrap(true);
         JTAcomposition.setWrapStyleWord(true);
+        JTAcomposition.setEditable(false);
         JSPcomposition = new JScrollPane(JTAcomposition);
 
         // TextArea avec ScrollPane pour effets
         JTAeffets = new JTextArea(3, 20);
         JTAeffets.setLineWrap(true);
         JTAeffets.setWrapStyleWord(true);
+        JTAeffets.setEditable(false);
         JSPeffets = new JScrollPane(JTAeffets);
 
         // TextArea avec ScrollPane pour contre-indications
         JTAcontreIndications = new JTextArea(3, 20);
         JTAcontreIndications.setLineWrap(true);
         JTAcontreIndications.setWrapStyleWord(true);
+        JTAcontreIndications.setEditable(false);
         JSPcontreIndications = new JScrollPane(JTAcontreIndications);
 
         JTprixEchantillon = new JTextField();
+        JTprixEchantillon.setEditable(false);
         JTcodeFamille = new JTextField();
+        JTcodeFamille.setEditable(false);
         JTlibelleFamille = new JTextField();
+        JTlibelleFamille.setEditable(false);
 
         // Ajout des composants au panneau
         pTexte.add(JLdepotLegal);
@@ -106,16 +126,43 @@ public class JIFMedicamentCons extends JInternalFrame {
         pTexte.add(JLlibelleFamille);
         pTexte.add(JTlibelleFamille);
 
+        // Boutons de navigation
+        premier = new JButton("Premier");
+        pBoutons.add(premier);
+        precedent = new JButton("Précédent");
+        pBoutons.add(precedent);
+        suivant = new JButton("Suivant");
+        pBoutons.add(suivant);
+        dernier = new JButton("Dernier");
+        pBoutons.add(dernier);
+
+        // Ajout des listeners
+        premier.addActionListener(this);
+        precedent.addActionListener(this);
+        suivant.addActionListener(this);
+        dernier.addActionListener(this);
+
         // Mise en forme de la fenetre
         p.add(pTexte);
         p.add(pBoutons);
         Container contentPane = getContentPane();
         contentPane.add(p);
+
+        setDefaultCloseOperation(HIDE_ON_CLOSE);
+        setTitle("Consultation Médicaments");
+
+        // Récupération des médicaments
+        lesMedicaments = MedicamentDao.retournerLesMedicaments();
+        indiceEnCours = 0;
+
+        if (lesMedicaments.size() != 0) {
+            Medicament leMedicament = lesMedicaments.get(0);
+            remplirText(leMedicament);
+        }
     }
 
     /**
-     * Méthode qui permet de remplir les zones de texte à partir d'un objet Medicament
-     * @param unMedicament le médicament à afficher
+     * Remplit les champs avec les données d'un médicament
      */
     public void remplirText(Medicament unMedicament) {
         JTdepotLegal.setText(unMedicament.getDepotLegal());
@@ -129,7 +176,7 @@ public class JIFMedicamentCons extends JInternalFrame {
     }
 
     /**
-     * Méthode qui permet de vider les zones de texte
+     * Vide tous les champs
      */
     public void viderText() {
         JTdepotLegal.setText("");
@@ -140,5 +187,32 @@ public class JIFMedicamentCons extends JInternalFrame {
         JTprixEchantillon.setText("");
         JTcodeFamille.setText("");
         JTlibelleFamille.setText("");
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent evt) {
+        Object source = evt.getSource();
+
+        if (source == premier) {
+            indiceEnCours = 0;
+            Medicament leMedicament = lesMedicaments.get(indiceEnCours);
+            remplirText(leMedicament);
+        } else if (source == dernier) {
+            indiceEnCours = lesMedicaments.size() - 1;
+            Medicament leMedicament = lesMedicaments.get(indiceEnCours);
+            remplirText(leMedicament);
+        } else if (source == precedent) {
+            if (indiceEnCours > 0) {
+                indiceEnCours = indiceEnCours - 1;
+            }
+            Medicament leMedicament = lesMedicaments.get(indiceEnCours);
+            remplirText(leMedicament);
+        } else if (source == suivant) {
+            if (indiceEnCours < (lesMedicaments.size() - 1)) {
+                indiceEnCours = indiceEnCours + 1;
+            }
+            Medicament leMedicament = lesMedicaments.get(indiceEnCours);
+            remplirText(leMedicament);
+        }
     }
 }

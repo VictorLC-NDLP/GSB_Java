@@ -5,7 +5,6 @@ import gsb.modele.Medicament;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.HashMap;
 
 /**
  * Classe DAO pour gérer les opérations sur les médicaments
@@ -14,13 +13,13 @@ public class MedicamentDao {
 
     /**
      * Recherche un médicament par son dépôt légal
-     *
      * @param depotLegal le dépôt légal du médicament
      * @return le médicament trouvé ou null
      */
     public static Medicament rechercher(String depotLegal) {
         Medicament unMedicament = null;
-        ResultSet reqSelection = ConnexionMySql.execReqSelection("select * from MEDICAMENT where MED_DEPOTLEGAL ='" + depotLegal + "'");
+        ResultSet reqSelection = ConnexionMySql.execReqSelection(
+                "SELECT * FROM MEDICAMENT WHERE MED_DEPOTLEGAL ='" + depotLegal + "'");
         try {
             if (reqSelection.next()) {
                 unMedicament = new Medicament(
@@ -31,15 +30,55 @@ public class MedicamentDao {
                         reqSelection.getString("MED_CONTREINDIC"),
                         reqSelection.getFloat("MED_PRIXECHANTILLON"),
                         reqSelection.getString("FAM_CODE"),
-                        reqSelection.getString("MED_LIBELLEFAMILLE")
+                        reqSelection.getString("FAM_LIBELLE")
                 );
             }
         } catch (Exception e) {
-            System.out.println("erreur reqSelection.next() pour la requete - select * from MEDICAMENT where MED_DEPOTLEGAL ='" + depotLegal + "'");
+            System.out.println("Erreur reqSelection.next() pour la requete - select * from MEDICAMENT where MED_DEPOTLEGAL ='" + depotLegal + "'");
             e.printStackTrace();
         }
         ConnexionMySql.fermerConnexionBd();
         return unMedicament;
     }
 
+    /**
+     * Crée un nouveau médicament dans la base
+     * @param unMedicament le médicament à créer
+     * @return 1 si réussi, 0 sinon
+     */
+    public static int creer(Medicament unMedicament) {
+        String requete = "INSERT INTO MEDICAMENT VALUES ('" +
+                unMedicament.getDepotLegal() + "','" +
+                unMedicament.getNomCommercial() + "','" +
+                unMedicament.getComposition() + "','" +
+                unMedicament.getEffets() + "','" +
+                unMedicament.getContreIndications() + "'," +
+                unMedicament.getPrixEchantillon() + ",'" +
+                unMedicament.getCodeFamille() + "','" +
+                unMedicament.getLibellfamille() + "')";
+
+        int result = ConnexionMySql.execReqMaj(requete);
+        ConnexionMySql.fermerConnexionBd();
+        return result;
+    }
+
+    /**
+     * Retourne tous les médicaments
+     * @return ArrayList de Medicament
+     */
+    public static ArrayList<Medicament> retournerLesMedicaments() {
+        ArrayList<Medicament> lesMedicaments = new ArrayList<>();
+        ResultSet reqSelection = ConnexionMySql.execReqSelection("SELECT MED_DEPOTLEGAL FROM MEDICAMENT");
+
+        try {
+            while (reqSelection.next()) {
+                String depotLegal = reqSelection.getString(1);
+                lesMedicaments.add(rechercher(depotLegal));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            System.out.println("Erreur retournerLesMedicaments()");
+        }
+        return lesMedicaments;
+    }
 }
